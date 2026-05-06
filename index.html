@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --surface-soft: #f5f5f5;
+      --surface-card: #ffffff;
+      --surface-elevated: #eeeeee;
+      --carbon-gray: #e8e8e8;
+      --hairline: #d4d4d4;
+      --on-dark: #111111;
+      --body: #555555;
+      --body-strong: #222222;
+      --muted: #999999;
+      --m-blue-light: #0066b1;
+      --m-blue-dark: #1c69d4;
+      --m-red: #e22718;
+      --warning: #f4b400;
+      --success: #0fa336;
+
+      --sp-xs: 8px;
+      --sp-sm: 12px;
+      --sp-md: 16px;
+      --sp-lg: 24px;
+      --sp-xl: 40px;
+      --sp-xxl: 64px;
+      --sp-section: 96px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--canvas);
+      color: var(--on-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── M Stripe ── */
+    .m-stripe {
+      height: 4px;
+      background: linear-gradient(to right,
+        var(--m-blue-light) 0% 33.3%,
+        var(--m-blue-dark) 33.3% 66.6%,
+        var(--m-red) 66.6% 100%);
+      flex-shrink: 0;
+    }
+
+    /* ── Nav ── */
+    nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--sp-xl);
+      border-bottom: 1px solid var(--hairline);
+      gap: var(--sp-lg);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-xs);
+    }
+    .nav-logo-stripe {
+      width: 4px;
+      height: 28px;
+      background: linear-gradient(to bottom,
+        var(--m-blue-light) 0% 33.3%,
+        var(--m-blue-dark) 33.3% 66.6%,
+        var(--m-red) 66.6% 100%);
+    }
+    .nav-brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--on-dark);
+    }
+    .nav-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .nav-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--hairline);
+    }
+    .nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-md);
+    }
+
+    /* ── File info bar ── */
+    #fileBar {
+      display: none;
+      align-items: center;
+      gap: var(--sp-md);
+      padding: 10px var(--sp-xl);
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #fileBar .file-name { font-weight: 700; color: var(--body-strong); }
+    #fileBar .badge {
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--body);
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color .15s, color .15s;
+    }
+    .btn-ghost:hover { border-color: var(--on-dark); color: var(--on-dark); }
+
+    /* ── Main ── */
+    main { max-width: 1440px; margin: 0 auto; padding: var(--sp-xl); }
+
+    /* ── Upload ── */
+    #uploadSection { padding: var(--sp-xxl) 0; }
+    .upload-hero {
+      text-align: center;
+      margin-bottom: var(--sp-xxl);
+    }
+    .upload-hero h1 {
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      line-height: 1.0;
+      margin-bottom: var(--sp-md);
+    }
+    .upload-hero h1 span { color: var(--m-blue-dark); }
+    .upload-hero p { font-size: 16px; color: var(--body); font-weight: 300; }
+
+    .upload-zone {
+      border: 1px solid var(--hairline);
+      background: var(--surface-card);
+      padding: var(--sp-xxl) var(--sp-xl);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--m-blue-dark);
+      background: #0d1a2e;
+    }
+    .upload-zone input[type="file"] { display: none; }
+    .upload-icon-wrap {
+      width: 72px;
+      height: 72px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--sp-lg);
+      font-size: 32px;
+    }
+    .upload-title {
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: var(--sp-xs);
+    }
+    .upload-desc { font-size: 14px; color: var(--muted); margin-bottom: var(--sp-lg); }
+    .btn-primary {
+      display: inline-block;
+      background: var(--canvas);
+      color: var(--on-dark);
+      border: 1px solid var(--on-dark);
+      padding: 14px 32px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .15s, color .15s;
+    }
+    .btn-primary:hover { background: var(--on-dark); color: var(--canvas); }
+
+    /* ── Dashboard ── */
+    #dashboard { display: none; }
+    #dashboard.visible { display: block; }
+
+    .section { margin-bottom: var(--sp-section); }
+    .section-hd {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sp-md);
+      margin-bottom: var(--sp-xl);
+      padding-bottom: var(--sp-md);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+    .section-meta { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+    /* ── Metric Cards ── */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-md);
+    }
+    @media (max-width: 1100px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .metric-grid { grid-template-columns: 1fr; } }
+
+    .metric-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      padding: var(--sp-xl) var(--sp-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(to right, var(--m-blue-light), var(--m-blue-dark));
+    }
+    .metric-card.accent-red::before { background: linear-gradient(to right, var(--m-blue-dark), var(--m-red)); }
+    .metric-card.accent-plain::before { background: var(--surface-elevated); }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: var(--sp-xs);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-value {
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 700;
+      color: var(--on-dark);
+      line-height: 1.05;
+      margin-bottom: 4px;
+    }
+    .metric-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+    /* ── Chart Grid ── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-md);
+    }
+    @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      padding: var(--sp-xl) var(--sp-lg) var(--sp-lg);
+    }
+    .chart-card.span-2 { grid-column: 1 / -1; }
+    .chart-hd {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-lg);
+    }
+    .chart-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--body-strong);
+    }
+    .chart-col-tag {
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--surface-elevated);
+      padding: 2px 6px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+    .chart-container { position: relative; height: 280px; }
+
+    /* ── Table ── */
+    .table-controls {
+      display: flex;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-md);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      color: var(--on-dark);
+      padding: 11px 14px 11px 36px;
+      font-size: 13px;
+      font-weight: 300;
+      font-family: inherit;
+      height: 44px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .search-input:focus { border-color: var(--m-blue-dark); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .filter-select {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      color: var(--body-strong);
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 400;
+      font-family: inherit;
+      height: 44px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .filter-select:focus { border-color: var(--m-blue-dark); }
+    .filter-select option { background: var(--surface-card); }
+
+    .page-size-select {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      color: var(--muted);
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: inherit;
+      height: 44px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .row-count {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--hairline);
+      border-bottom: none;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+    thead { background: var(--surface-elevated); position: sticky; top: 0; z-index: 1; }
+    th {
+      padding: 12px var(--sp-md);
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color .15s;
+    }
+    th:hover, th.sorted { color: var(--on-dark); }
+    th .si { margin-left: 4px; opacity: .4; font-size: 10px; }
+    th.sorted .si { opacity: 1; color: var(--m-blue-dark); }
+
+    td {
+      padding: 10px var(--sp-md);
+      border-bottom: 1px solid var(--hairline);
+      color: var(--body-strong);
+      font-weight: 300;
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--body-strong); }
+    tbody tr:hover { background: var(--surface-elevated); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Pagination ── */
+    .pagination-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-xs);
+      padding: var(--sp-md);
+      border: 1px solid var(--hairline);
+      border-top: none;
+      background: var(--surface-soft);
+    }
+    .pg-btn {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      color: var(--body);
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .pg-btn:hover, .pg-btn.active {
+      background: var(--on-dark);
+      color: var(--canvas);
+      border-color: var(--on-dark);
+    }
+    .pg-btn:disabled { opacity: .3; cursor: default; pointer-events: none; }
+    .pg-ellipsis { color: var(--muted); font-size: 12px; padding: 0 4px; }
+
+    /* ── Empty / Loading ── */
+    .empty-chart {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 280px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px dashed var(--hairline);
+    }
+  </style>
+</head>
+<body>
+
+<div class="m-stripe"></div>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-stripe"></div>
+    <div>
+      <div class="nav-brand">Sales Dashboard</div>
+      <div class="nav-sub">Intelligence Platform</div>
+    </div>
+  </div>
+  <div class="nav-divider"></div>
+  <span id="navStatus" style="font-size:12px;color:var(--muted);font-weight:400;letter-spacing:.5px;">파일을 업로드하세요</span>
+  <div class="nav-right" id="navRight" style="display:none">
+    <button class="btn-ghost" onclick="resetDashboard()">새 파일 ↑</button>
+  </div>
+</nav>
+
+<div id="fileBar">
+  <span>📄</span>
+  <span class="file-name" id="fileName"></span>
+  <span class="badge" id="sheetBadge"></span>
+  <span class="badge" id="rowBadge"></span>
+  <span class="badge" id="colBadge"></span>
+</div>
+
+<main>
+
+  <!-- ═══════════════ UPLOAD ═══════════════ -->
+  <div id="uploadSection">
+    <div class="upload-hero">
+      <h1>SALES <span>INTELLIGENCE</span><br>DASHBOARD</h1>
+      <p>.xlsx 파일을 업로드하면 데이터를 즉시 시각화합니다</p>
+    </div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".xlsx,.xls">
+      <div class="upload-icon-wrap">📊</div>
+      <div class="upload-title">파일 드래그 또는 클릭</div>
+      <div class="upload-desc">지원 형식 · .xlsx · .xls &nbsp;|&nbsp; 최대 파일 크기 제한 없음</div>
+      <button class="btn-primary" type="button" onclick="document.getElementById('fileInput').click()">파일 선택</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DASHBOARD ═══════════════ -->
+  <div id="dashboard">
+
+    <!-- 1. Metrics -->
+    <div class="section">
+      <div class="section-hd">
+        <div class="section-title">핵심 지표</div>
+        <div class="section-meta" id="metricMeta"></div>
+      </div>
+      <div class="metric-grid" id="metricsGrid"></div>
+    </div>
+
+    <div class="m-stripe" style="margin-bottom:var(--sp-section)"></div>
+
+    <!-- 2. Charts -->
+    <div class="section">
+      <div class="section-hd">
+        <div class="section-title">데이터 시각화</div>
+      </div>
+      <div class="chart-grid">
+
+        <!-- 지역별 매출 -->
+        <div class="chart-card">
+          <div class="chart-hd">
+            <div class="chart-title">지역별 매출</div>
+            <div class="chart-col-tag" id="regionalTag"></div>
+          </div>
+          <div class="chart-container"><canvas id="regionalChart"></canvas></div>
+          <div class="empty-chart" id="regionalEmpty" style="display:none">감지된 열 없음</div>
+        </div>
+
+        <!-- 법인별 영업이익 -->
+        <div class="chart-card">
+          <div class="chart-hd">
+            <div class="chart-title">법인별 영업이익</div>
+            <div class="chart-col-tag" id="profitTag"></div>
+          </div>
+          <div class="chart-container"><canvas id="profitChart"></canvas></div>
+          <div class="empty-chart" id="profitEmpty" style="display:none">감지된 열 없음</div>
+        </div>
+
+        <!-- 분기별 매출 추이 -->
+        <div class="chart-card span-2">
+          <div class="chart-hd">
+            <div class="chart-title">분기별 매출 추이</div>
+            <div class="chart-col-tag" id="quarterlyTag"></div>
+          </div>
+          <div class="chart-container"><canvas id="quarterlyChart"></canvas></div>
+          <div class="empty-chart" id="quarterlyEmpty" style="display:none">감지된 열 없음</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="m-stripe" style="margin-bottom:var(--sp-section)"></div>
+
+    <!-- 3. Data Table -->
+    <div class="section">
+      <div class="section-hd">
+        <div class="section-title">원본 데이터</div>
+        <div class="section-meta" id="tableMeta"></div>
+      </div>
+      <div class="table-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchInput" placeholder="검색어 입력...">
+        </div>
+        <select class="filter-select" id="columnFilter">
+          <option value="">전체 열</option>
+        </select>
+        <select class="page-size-select" id="pageSizeSel">
+          <option value="20">20행</option>
+          <option value="50">50행</option>
+          <option value="100">100행</option>
+        </select>
+        <span class="row-count" id="rowCount"></span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination-wrap">
+        <div class="pagination" id="pagination" style="display:flex;gap:var(--sp-xs)"></div>
+      </div>
+    </div>
+
+  </div><!-- /dashboard -->
+</main>
+
+<!-- SheetJS + Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+//  State
+// ─────────────────────────────────────────────────────────────────────────────
+let RAW = [], HEADS = [], FILTERED = [];
+let curPage = 1, pageSize = 20, sortCol = -1, sortAsc = true;
+const chartInstances = {};
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Chart.js global defaults
+// ─────────────────────────────────────────────────────────────────────────────
+Chart.defaults.color = '#555555';
+Chart.defaults.borderColor = '#d4d4d4';
+Chart.defaults.font.family = "Inter, -apple-system, sans-serif";
+Chart.defaults.font.size = 11;
+
+const PALETTE = [
+  '#1c69d4','#0066b1','#e22718','#f4b400','#0fa336',
+  '#7b61ff','#e2781e','#1e9de2','#d41c8f','#3c3c3c'
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Upload
+// ─────────────────────────────────────────────────────────────────────────────
+const zone = document.getElementById('uploadZone');
+const fi   = document.getElementById('fileInput');
+
+zone.addEventListener('click', () => fi.click());
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag-over');
+  if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+});
+fi.addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); });
+
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const sheetName = wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const data = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+      if (!data.length) { alert('데이터가 없습니다.'); return; }
+
+      RAW   = data;
+      HEADS = Object.keys(data[0]);
+
+      // File bar
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('sheetBadge').textContent = `시트: ${sheetName}`;
+      document.getElementById('rowBadge').textContent   = `${data.length.toLocaleString('ko-KR')}행`;
+      document.getElementById('colBadge').textContent   = `${HEADS.length}열`;
+      document.getElementById('fileBar').style.display  = 'flex';
+      document.getElementById('navStatus').textContent  = file.name;
+      document.getElementById('navRight').style.display = 'flex';
+
+      document.getElementById('uploadSection').style.display = 'none';
+      document.getElementById('dashboard').classList.add('visible');
+      document.getElementById('dashboard').style.display = 'block';
+
+      buildDashboard();
+    } catch (err) { alert('파일 오류: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Dashboard orchestrator
+// ─────────────────────────────────────────────────────────────────────────────
+function buildDashboard() {
+  FILTERED = [...RAW];
+  buildMetrics();
+  buildCharts();
+  initTable();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Column detection helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function detectCol(keywords) {
+  const lkw = keywords.map(k => k.toLowerCase());
+  return HEADS.find(h => lkw.some(k => h.toLowerCase().includes(k))) || null;
+}
+
+function isNumericCol(col) {
+  const sample = RAW.slice(0, 30).filter(r => r[col] !== '' && r[col] !== null);
+  if (!sample.length) return false;
+  const ok = sample.filter(r => !isNaN(parseFloat(String(r[col]).replace(/[,\s]/g, '')))).length;
+  return ok / sample.length > 0.55;
+}
+
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  const n = parseFloat(String(v).replace(/[,\s]/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+function getNum(row, col) { return col ? toNum(row[col]) : 0; }
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Number formatting
+// ─────────────────────────────────────────────────────────────────────────────
+function fmtCompact(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+  if (abs >= 1e9)  return (n / 1e9).toFixed(1) + 'B';
+  if (abs >= 1e8)  return (n / 1e8).toFixed(1) + '억';
+  if (abs >= 1e6)  return (n / 1e6).toFixed(1) + 'M';
+  if (abs >= 1e4)  return (n / 1e4).toFixed(1) + '만';
+  return n.toLocaleString('ko-KR');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Metrics
+// ─────────────────────────────────────────────────────────────────────────────
+function buildMetrics() {
+  const grid = document.getElementById('metricsGrid');
+  grid.innerHTML = '';
+
+  const numCols = HEADS.filter(isNumericCol);
+  const catCols = HEADS.filter(h => !isNumericCol(h));
+
+  const cards = [];
+
+  // 1. Total rows
+  cards.push({ label: '총 데이터 수', value: RAW.length.toLocaleString('ko-KR'), sub: `${HEADS.length}개 열`, accent: 'accent-plain' });
+
+  // 2-4: top numeric column sums
+  numCols.slice(0, 3).forEach(col => {
+    const total = RAW.reduce((s, r) => s + getNum(r, col), 0);
+    const avg   = total / RAW.length;
+    cards.push({ label: col, value: fmtCompact(total), sub: `평균 ${fmtCompact(avg)}`, accent: cards.length === 2 ? 'accent-red' : '' });
+  });
+
+  // fill to 4 with categorical unique counts
+  catCols.slice(0, Math.max(0, 4 - cards.length)).forEach(col => {
+    const u = new Set(RAW.map(r => r[col])).size;
+    cards.push({ label: col, value: u.toLocaleString(), sub: '고유 값', accent: 'accent-plain' });
+  });
+
+  cards.slice(0, 4).forEach(m => {
+    const div = document.createElement('div');
+    div.className = `metric-card ${m.accent || ''}`;
+    div.innerHTML = `
+      <div class="metric-label">${escHtml(m.label)}</div>
+      <div class="metric-value">${escHtml(m.value)}</div>
+      <div class="metric-sub">${escHtml(m.sub)}</div>`;
+    grid.appendChild(div);
+  });
+
+  document.getElementById('metricMeta').textContent =
+    `데이터 기준 자동 산출 · ${RAW.length.toLocaleString('ko-KR')}행`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Charts
+// ─────────────────────────────────────────────────────────────────────────────
+function killChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+function aggBy(groupCol, valCol) {
+  const map = {};
+  RAW.forEach(row => {
+    const key = String(row[groupCol] ?? '(없음)').trim() || '(없음)';
+    map[key] = (map[key] || 0) + getNum(row, valCol);
+  });
+  const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  return { labels: entries.map(e => e[0]), values: entries.map(e => e[1]) };
+}
+
+function buildCharts() {
+  const numCols = HEADS.filter(isNumericCol);
+  const catCols = HEADS.filter(h => !isNumericCol(h));
+
+  const salesCol   = detectCol(['매출','sales','revenue','금액','amount','매출액']) || numCols[0];
+  const profitCol  = detectCol(['영업이익','profit','이익','income','손익'])          || numCols[Math.min(1, numCols.length - 1)];
+  const regionCol  = detectCol(['지역','region','국가','country','지점','zone'])      || catCols[0];
+  const corpCol    = detectCol(['법인','corp','회사','company','사업부','부서','branch']) || catCols[Math.min(1, catCols.length - 1)];
+  const quarterCol = detectCol(['분기','quarter','기간','월','month','년','year','date','날짜']) || catCols[0];
+
+  /* ── Regional (bar) ── */
+  if (regionCol && salesCol) {
+    document.getElementById('regionalTag').textContent = `${regionCol} × ${salesCol}`;
+    buildBarChart('regionalChart', regionCol, salesCol, false, 12);
+    document.getElementById('regionalEmpty').style.display = 'none';
+  } else {
+    document.getElementById('regionalChart').style.display = 'none';
+    document.getElementById('regionalEmpty').style.display = 'flex';
+  }
+
+  /* ── Profit (horizontal bar) ── */
+  if (corpCol && profitCol) {
+    document.getElementById('profitTag').textContent = `${corpCol} × ${profitCol}`;
+    buildBarChart('profitChart', corpCol, profitCol, true, 12);
+    document.getElementById('profitEmpty').style.display = 'none';
+  } else {
+    document.getElementById('profitChart').style.display = 'none';
+    document.getElementById('profitEmpty').style.display = 'flex';
+  }
+
+  /* ── Quarterly trend (line) ── */
+  if (quarterCol && salesCol) {
+    document.getElementById('quarterlyTag').textContent = `${quarterCol} × ${salesCol}`;
+    buildLineChart('quarterlyChart', quarterCol, salesCol);
+    document.getElementById('quarterlyEmpty').style.display = 'none';
+  } else {
+    document.getElementById('quarterlyChart').style.display = 'none';
+    document.getElementById('quarterlyEmpty').style.display = 'flex';
+  }
+}
+
+function buildBarChart(canvasId, groupCol, valCol, horizontal, maxItems) {
+  killChart(canvasId);
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+
+  const { labels, values } = aggBy(groupCol, valCol);
+  const L = labels.slice(0, maxItems);
+  const V = values.slice(0, maxItems);
+
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: L,
+      datasets: [{
+        data: V,
+        backgroundColor: PALETTE.map(c => c + 'bb'),
+        borderColor: PALETTE,
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          borderColor: '#d4d4d4',
+          borderWidth: 1,
+          titleColor: '#555555',
+          bodyColor: '#111111',
+          callbacks: {
+            label: ctx => {
+              const v = ctx.parsed[horizontal ? 'x' : 'y'];
+              return '  ' + v.toLocaleString('ko-KR');
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#eeeeee' },
+          ticks: {
+            color: '#999999',
+            maxRotation: horizontal ? 0 : 40,
+            callback: horizontal ? v => fmtCompact(v) : undefined
+          }
+        },
+        y: {
+          grid: { color: '#eeeeee' },
+          ticks: {
+            color: '#999999',
+            callback: horizontal ? undefined : v => fmtCompact(v)
+          }
+        }
+      }
+    }
+  });
+}
+
+function buildLineChart(canvasId, labelCol, valCol) {
+  killChart(canvasId);
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+
+  const { labels, values } = aggBy(labelCol, valCol);
+
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        borderColor: '#1c69d4',
+        backgroundColor: 'rgba(28,105,212,0.10)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#1c69d4',
+        pointBorderColor: '#000',
+        pointBorderWidth: 1.5,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        fill: true,
+        tension: 0.35,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          borderColor: '#d4d4d4',
+          borderWidth: 1,
+          titleColor: '#555555',
+          bodyColor: '#111111',
+          callbacks: {
+            label: ctx => '  ' + ctx.parsed.y.toLocaleString('ko-KR')
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#eeeeee' }, ticks: { color: '#999999' } },
+        y: {
+          grid: { color: '#eeeeee' },
+          ticks: { color: '#999999', callback: v => fmtCompact(v) }
+        }
+      }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Table
+// ─────────────────────────────────────────────────────────────────────────────
+function initTable() {
+  // Column filter
+  const sel = document.getElementById('columnFilter');
+  sel.innerHTML = '<option value="">전체 열</option>';
+  HEADS.forEach(h => {
+    const o = document.createElement('option');
+    o.value = h; o.textContent = h; sel.appendChild(o);
+  });
+
+  // Page size selector
+  document.getElementById('pageSizeSel').addEventListener('change', e => {
+    pageSize = parseInt(e.target.value);
+    curPage = 1;
+    renderTable();
+  });
+
+  // Search & filter
+  document.getElementById('searchInput').addEventListener('input', applyFilter);
+  sel.addEventListener('change', applyFilter);
+
+  // Header
+  const thead = document.getElementById('tableHead');
+  const tr = document.createElement('tr');
+  HEADS.forEach((h, i) => {
+    const th = document.createElement('th');
+    th.innerHTML = `${escHtml(h)} <span class="si">↕</span>`;
+    th.dataset.col = h;
+    th.dataset.idx = i;
+    th.addEventListener('click', () => doSort(i, h, th));
+    tr.appendChild(th);
+  });
+  thead.innerHTML = ''; thead.appendChild(tr);
+
+  renderTable();
+}
+
+function applyFilter() {
+  const q   = document.getElementById('searchInput').value.toLowerCase().trim();
+  const col = document.getElementById('columnFilter').value;
+
+  FILTERED = RAW.filter(row => {
+    if (!q) return true;
+    if (col) return String(row[col] ?? '').toLowerCase().includes(q);
+    return HEADS.some(h => String(row[h] ?? '').toLowerCase().includes(q));
+  });
+
+  curPage = 1;
+  renderTable();
+}
+
+function doSort(colIdx, colName, thEl) {
+  if (sortCol === colIdx) {
+    sortAsc = !sortAsc;
+  } else {
+    sortCol = colIdx;
+    sortAsc = true;
+    // Reset all headers
+    document.querySelectorAll('thead th').forEach(t => {
+      t.classList.remove('sorted');
+      const si = t.querySelector('.si'); if (si) si.textContent = '↕';
+    });
+  }
+  thEl.classList.add('sorted');
+  const si = thEl.querySelector('.si');
+  if (si) si.textContent = sortAsc ? '↑' : '↓';
+
+  const numeric = isNumericCol(colName);
+  FILTERED.sort((a, b) => {
+    const va = a[colName], vb = b[colName];
+    if (numeric) return sortAsc ? toNum(va) - toNum(vb) : toNum(vb) - toNum(va);
+    return sortAsc
+      ? String(va).localeCompare(String(vb), 'ko-KR')
+      : String(vb).localeCompare(String(va), 'ko-KR');
+  });
+
+  curPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const start = (curPage - 1) * pageSize;
+  const slice = FILTERED.slice(start, start + pageSize);
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  slice.forEach(row => {
+    const tr = document.createElement('tr');
+    HEADS.forEach(h => {
+      const td = document.createElement('td');
+      const raw = row[h];
+      if (typeof raw === 'number') {
+        td.className = 'num';
+        td.textContent = raw.toLocaleString('ko-KR');
+      } else if (raw === '' || raw === null || raw === undefined) {
+        td.textContent = '—';
+        td.style.color = 'var(--muted)';
+      } else {
+        td.textContent = raw;
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  const end = Math.min(start + pageSize, FILTERED.length);
+  document.getElementById('rowCount').textContent =
+    `${FILTERED.length.toLocaleString('ko-KR')}개 행 중 ${(start + 1).toLocaleString('ko-KR')}–${end.toLocaleString('ko-KR')} 표시`;
+  document.getElementById('tableMeta').textContent =
+    `전체 ${RAW.length.toLocaleString('ko-KR')}행 · ${HEADS.length}열`;
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(FILTERED.length / pageSize);
+  const pg = document.getElementById('pagination');
+  pg.innerHTML = '';
+  if (totalPages <= 1) return;
+
+  const btn = (label, page, active, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'pg-btn' + (active ? ' active' : '');
+    b.textContent = label;
+    b.disabled = !!disabled;
+    if (!disabled && !active) b.addEventListener('click', () => { curPage = page; renderTable(); });
+    return b;
+  };
+
+  pg.appendChild(btn('‹', curPage - 1, false, curPage === 1));
+
+  const show = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) show.push(i);
+  } else {
+    show.push(1);
+    if (curPage > 3) show.push('…');
+    for (let i = Math.max(2, curPage - 1); i <= Math.min(totalPages - 1, curPage + 1); i++) show.push(i);
+    if (curPage < totalPages - 2) show.push('…');
+    show.push(totalPages);
+  }
+
+  show.forEach(p => {
+    if (p === '…') {
+      const sp = document.createElement('span');
+      sp.className = 'pg-ellipsis'; sp.textContent = '…'; pg.appendChild(sp);
+    } else {
+      pg.appendChild(btn(p, p, p === curPage, false));
+    }
+  });
+
+  pg.appendChild(btn('›', curPage + 1, false, curPage === totalPages));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Reset
+// ─────────────────────────────────────────────────────────────────────────────
+function resetDashboard() {
+  RAW = []; HEADS = []; FILTERED = [];
+  curPage = 1; sortCol = -1; sortAsc = true;
+  Object.keys(chartInstances).forEach(id => { chartInstances[id].destroy(); delete chartInstances[id]; });
+  document.getElementById('fileBar').style.display        = 'none';
+  document.getElementById('navStatus').textContent        = '파일을 업로드하세요';
+  document.getElementById('navRight').style.display      = 'none';
+  document.getElementById('uploadSection').style.display = 'block';
+  document.getElementById('dashboard').style.display     = 'none';
+  document.getElementById('dashboard').classList.remove('visible');
+  document.getElementById('fileInput').value = '';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Utility
+// ─────────────────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
